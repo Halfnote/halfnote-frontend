@@ -1,5 +1,5 @@
 import { ApiError } from "@halfnote/data";
-import { useDebounce, useSaveProfile, useUsernameAvailable } from "@halfnote/data/react";
+import { useDebounce, useSaveProfile, useUser, useUsernameAvailable } from "@halfnote/data/react";
 import { router } from "expo-router";
 import { use, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -7,7 +7,7 @@ import { SUB } from "../../components";
 import { Field, FieldError, Frame, Heading, OFFLINE, PrimaryButton, handleNote } from "../../features/onboarding/bits";
 import { OnboardingContext } from "../../features/onboarding/context";
 import { cleanHandle, suggestHandle, validHandle } from "../../features/onboarding/model";
-import { logout, setUsername } from "../../lib/session";
+import { leaveOnboarding, logout, setUsername } from "../../lib/session";
 import { F } from "../../features/story/kit";
 
 function saveError(e: unknown) {
@@ -22,6 +22,8 @@ export default function You() {
   const { answers, update } = use(OnboardingContext);
   const { name, handle, handleTouched } = answers;
   const save = useSaveProfile();
+  // A replay from Settings: Back returns to the app instead of logging out.
+  const replaying = useUser().data?.needs_onboarding === false;
   /** A name someone else claimed after the live check passed. */
   const [lost, setLost] = useState("");
 
@@ -51,7 +53,7 @@ export default function You() {
   };
 
   return (
-    <Frame step={1} onBack={() => void logout()} footer={<PrimaryButton label="Continue" onPress={submit} disabled={!ready} pending={save.isPending} />}>
+    <Frame step={1} onBack={() => void (replaying ? leaveOnboarding() : logout())} footer={<PrimaryButton label="Continue" onPress={submit} disabled={!ready} pending={save.isPending} />}>
       <View style={s.heading}>
         <Heading>{"What should\nwe call you?"}</Heading>
       </View>

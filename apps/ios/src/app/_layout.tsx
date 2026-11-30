@@ -63,6 +63,7 @@ function Routes() {
         <Stack.Screen name="share" options={{ presentation: "fullScreenModal", headerShown: false }} />
         <Stack.Screen name="write" options={{ presentation: "fullScreenModal", headerShown: false }} />
         <Stack.Screen name="edit-profile" options={{ presentation: "fullScreenModal", headerShown: false }} />
+        <Stack.Screen name="settings" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!!session?.needsOnboarding}>
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />

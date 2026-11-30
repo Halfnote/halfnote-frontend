@@ -75,6 +75,11 @@ export async function leaveOnboarding() {
   if (session) await save({ ...session, needsOnboarding: false });
 }
 
+/** Runs the onboarding screens again, starting from your current answers. Only this device forgets. */
+export async function replayOnboarding() {
+  if (session) await save({ ...session, needsOnboarding: true });
+}
+
 /** The root layout clears the query cache when the session becomes null. */
 export async function logout() {
   await save(null);
