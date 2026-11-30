@@ -352,6 +352,7 @@ export const useCreateReview = (username: string) => {
         queryClient.invalidateQueries({ queryKey: queryKeys.reviewsByUser(username) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.activityByUser(username) }),
         queryClient.invalidateQueries({ queryKey: ["discover"] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.feed() }),
       ]),
   });
   return {
@@ -486,6 +487,7 @@ export const useEditReview = (username: string) => {
       });
       queryClient.invalidateQueries({ queryKey: queryKeys.review(serverData.id) });
       queryClient.invalidateQueries({ queryKey: ["discover"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.feed() });
     },
   });
 
