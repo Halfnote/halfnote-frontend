@@ -3,11 +3,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, Text, useAnimatedValue, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path, SvgXml } from "react-native-svg";
-import { INK, TrackRow } from "../../components";
+import { EASE_IN, EASE_OUT, INK, ms, Rise, TrackRow } from "../../components";
 import { STAMPS_OFF, STAMPS_ON } from "../../svg/ratingStamps";
 import { F } from "../story/kit";
 import { shared } from "./bits";
-import { EASE_IN, EASE_OUT, Rise, ms } from "./motion";
 
 type Close = (then: () => void, delay?: number) => void;
 
