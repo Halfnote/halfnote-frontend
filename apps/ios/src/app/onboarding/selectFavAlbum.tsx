@@ -2,12 +2,11 @@ import { useOnboardingAlbums, useSetFavoriteAlbums } from "@halfnote/data/react"
 import { router } from "expo-router";
 import { use, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { BG, SearchBar } from "../../components";
+import { BG, Pop, SearchBar } from "../../components";
 import { FieldError, Frame, Heading, PrimaryButton, TextButton } from "../../features/onboarding/bits";
 import { OnboardingContext } from "../../features/onboarding/context";
 import { MAX_PICKS, fromGrid, fromSearch, samePicks, spotOf, togglePick, type AlbumPick } from "../../features/onboarding/model";
 import { Art, F } from "../../features/story/kit";
-import { Pop } from "../../features/write/motion";
 import { AlbumRow } from "../../features/write/bits";
 import { SEARCH_FAILED, noMatches, useAlbumSearch } from "../../lib/useAlbumSearch";
 

@@ -9,3 +9,4 @@ export * from "./headers";
 export * from "./ItemRow";
 export * from "./TopReviewCard";
 export * from "./SearchBar";
+export * from "./motion";

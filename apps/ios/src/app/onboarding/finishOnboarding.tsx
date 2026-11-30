@@ -3,13 +3,12 @@ import { use } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SvgXml } from "react-native-svg";
-import { AlbumBanner, BG, INK, SUB } from "../../components";
+import { AlbumBanner, BG, INK, Pop, Rise, SUB } from "../../components";
 import { FACES } from "../../svg/faces";
 import { PrimaryButton, TextButton } from "../../features/onboarding/bits";
 import { OnboardingContext } from "../../features/onboarding/context";
 import { leaveOnboarding } from "../../lib/session";
 import { F, font } from "../../features/story/kit";
-import { Pop, Rise } from "../../features/write/motion";
 
 async function leave(write: boolean) {
   await leaveOnboarding();
@@ -25,17 +24,19 @@ export default function Done() {
   const { name, handle, picks, face } = use(OnboardingContext).answers;
   return (
     <View style={s.screen}>
-      <Rise delay={0}>
-        <AlbumBanner covers={picks.map((p) => p.cover)} />
-      </Rise>
-      <View style={s.who}>
-        <Pop delay={260} style={s.face}>
-          <SvgXml xml={FACES[face]} width={84} height={84} />
-        </Pop>
-        <Rise delay={340} style={s.names}>
-          <Text style={[font(F.serif, 34, 1), s.ink]}>{name.trim()}</Text>
-          <Text style={s.handle}>@{handle}</Text>
+      <View style={{ marginTop: '20%' }}>
+        <Rise delay={0}>
+          <AlbumBanner covers={picks.map((p) => p.cover)} />
         </Rise>
+        <View style={s.who}>
+          <Pop delay={260} style={s.face}>
+            <SvgXml xml={FACES[face]} width={84} height={84} />
+          </Pop>
+          <Rise delay={340} style={s.names}>
+            <Text style={[font(F.serif, 34, 1), s.ink]}>{name.trim()}</Text>
+            <Text style={s.handle}>@{handle}</Text>
+          </Rise>
+        </View>
       </View>
       <Rise delay={420} style={[s.bottom, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         <Text role="heading" style={[font(F.serif, 40, 1), s.ink]}>

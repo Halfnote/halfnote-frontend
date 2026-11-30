@@ -4,13 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeSyntheticEvent, type TextLayoutEventData } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path, SvgXml } from "react-native-svg";
-import { INK } from "../../components";
+import { INK, Pulse } from "../../components";
 import { STAMPS_ON } from "../../svg/ratingStamps";
 import { canPost, isFullReview, spill, type Draft } from "./draft";
 import { useSession } from "../../lib/session";
 import { F } from "../story/kit";
 import { Cover, TopBar, byline, shared } from "./bits";
-import { Pulse } from "./motion";
 import { RateSheet, SongSheet } from "./sheets";
 
 // Breathing room when the keyboard lifts the "Your take" card: below the screen top, above the keyboard.

@@ -3,11 +3,10 @@ import { useRecentlyViewed, useRecordView } from "@halfnote/data/react";
 import { useState } from "react";
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { INK, SearchBar } from "../../components";
+import { INK, Rise, SearchBar } from "../../components";
 import { SEARCH_FAILED, noMatches, useAlbumSearch } from "../../lib/useAlbumSearch";
 import { F } from "../story/kit";
 import { AlbumRow, TopBar, shared } from "./bits";
-import { Rise } from "./motion";
 
 export function Picker({ onPick }: { onPick: (album: SearchResult) => void }) {
   const insets = useSafeAreaInsets();
