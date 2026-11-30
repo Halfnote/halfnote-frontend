@@ -57,6 +57,7 @@ function Routes() {
         <Stack.Screen name="album/[discogsId]" options={{ headerShown: false }} />
         <Stack.Screen name="user/[username]/index" options={{ headerShown: false }} />
         <Stack.Screen name="user/[username]/reviews" options={{ headerShown: false }} />
+        <Stack.Screen name="user/[username]/people" options={{ headerShown: false }} />
         <Stack.Screen name="search" options={{ headerShown: false }} />
         <Stack.Screen name="review/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="share" options={{ presentation: "fullScreenModal", headerShown: false }} />
