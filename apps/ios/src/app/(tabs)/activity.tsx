@@ -3,7 +3,7 @@ import { useFeed, useLikeFailed, useSetLike } from "@halfnote/data/react";
 import * as SecureStore from "expo-secure-store";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, PanResponder, Pressable, RefreshControl, Text, View } from "react-native";
+import { ActivityIndicator, Animated, PanResponder, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useLiveValue } from "../../features/activity/parts";
 import { BG, INK } from "../../components";
 import { CoverFlow, FeedList, GridList } from "../../features/activity/views";
@@ -93,10 +93,12 @@ export default function Activity() {
     );
   else if (cards.length === 0)
     body = (
-      <Centered>
-        <Text style={{ fontFamily: F.sans, fontSize: 15, color: INK, textAlign: "center" }}>{EMPTY_MESSAGE}</Text>
-        <Pill onPress={() => router.navigate("/")}>Go to Discover</Pill>
-      </Centered>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} refreshControl={refreshControl}>
+        <Centered>
+          <Text style={{ fontFamily: F.sans, fontSize: 15, color: INK, textAlign: "center" }}>{EMPTY_MESSAGE}</Text>
+          <Pill onPress={() => router.navigate("/")}>Go to Discover</Pill>
+        </Centered>
+      </ScrollView>
     );
   else if (view === "flow") body = <CoverFlow cards={cards} me={me} index={clampedIndex} setIndex={setIndex} open={open} like={like} />;
   else {
