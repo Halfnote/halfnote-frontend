@@ -93,7 +93,7 @@ export function ProfileView({ user, owner, top, bottom, onRefresh }: { user: Use
             {owner ? "Your reviews" : "Reviews"}
           </Text>
           {reviews.data?.length ? (
-            <Pressable role="link" hitSlop={10} onPress={() => router.push({ pathname: "/user/[username]/reviews", params: { username: user.username } })} style={{ paddingBottom: 6, flexDirection: "row", alignItems: "center", gap: 5 }}>
+            <Pressable role="link" accessibilityLabel="View all reviews" hitSlop={10} onPress={() => router.push({ pathname: "/user/[username]/reviews", params: { username: user.username } })} style={{ paddingBottom: 6, flexDirection: "row", alignItems: "center", gap: 5 }}>
               <Text style={{ fontFamily: F.sans500, fontSize: 13, color: INK }}>View all</Text>
               <Svg width={10} height={10} viewBox="0 0 10 10" fill="none" stroke={INK} strokeWidth={1.4}>
                 <Path d="M2 5 H8 M5.5 2.5 L8 5 L5.5 7.5" />
