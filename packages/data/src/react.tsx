@@ -6,6 +6,7 @@ import {
   useQuery,
   useQueryClient,
   type DefaultOptions,
+  type InfiniteData,
   type QueryClient,
 } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
@@ -17,6 +18,7 @@ import type {
   ActivityFilterType,
   AlbumDetailData,
   FeedCard,
+  FollowPerson,
   Genre,
   Review,
   User,
@@ -25,6 +27,7 @@ import { queryKeys } from "./queryKeys";
 import { CACHE_TIMES } from "./constants";
 import { useDebounce } from "./useDebounce";
 import { localDate } from "./localDate";
+import { nextOffset } from "./paging";
 
 export { useDebounce };
 
@@ -175,12 +178,90 @@ export const useUserProfile = (username: string) => {
   });
 };
 
-export const useUserReviews = (username: string) => {
+/** Newest first: the server's default page, or the newest `limit`. */
+export const useUserReviews = (username: string, limit?: number) => {
   const client = useClient();
   return useQuery<Review[]>({
-    queryKey: queryKeys.reviewsByUser(username),
-    queryFn: () => client.userReviews(username),
+    queryKey: queryKeys.reviewsByUser(username, limit),
+    queryFn: () => client.userReviews(username, limit ? { offset: 0, limit } : undefined),
     enabled: !!username,
+  });
+};
+
+const PAGE = 20;
+
+/** Every review, newest first, 20 at a time: call fetchNextPage at the end of the list. */
+export const useUserReviewPages = (username: string) => {
+  const client = useClient();
+  return useInfiniteQuery({
+    queryKey: queryKeys.reviewsByUserPages(username),
+    queryFn: ({ pageParam }) => client.userReviews(username, { offset: pageParam, limit: PAGE }),
+    initialPageParam: 0,
+    getNextPageParam: (_last, pages) => nextOffset(pages, PAGE),
+    select: (data) => data.pages.flat(),
+    enabled: !!username,
+  });
+};
+
+/** A followers or following list, 20 at a time. */
+export const usePeople = (username: string, kind: "followers" | "following") => {
+  const client = useClient();
+  return useInfiniteQuery({
+    queryKey: queryKeys.peopleOf(username, kind),
+    queryFn: ({ pageParam }) => client.people(username, kind, { offset: pageParam, limit: PAGE }),
+    initialPageParam: 0,
+    getNextPageParam: (_last, pages) => nextOffset(pages, PAGE),
+    select: (data) => data.pages.flat(),
+    enabled: !!username,
+  });
+};
+
+/**
+ * Follow or unfollow someone. Their profile, every loaded people list and your following count
+ * change at once, and change back if the request fails.
+ */
+export const useFollow = () => {
+  const client = useClient();
+  const queryClient = useQueryClient();
+
+  const flip = (username: string, follow: boolean) => {
+    const step = follow ? 1 : -1;
+    // A double tap can send the same state twice; only a real change moves the counts.
+    let changed = false;
+    const apply = <T extends { is_following?: boolean; follower_count: number }>(person: T): T => {
+      if (!!person.is_following === follow) return person;
+      changed = true;
+      return { ...person, is_following: follow, follower_count: person.follower_count + step };
+    };
+    queryClient.setQueryData<User>(queryKeys.profile(username), (old) => old && apply(old));
+    queryClient.setQueriesData<InfiniteData<FollowPerson[]>>({ queryKey: queryKeys.people() }, (old) =>
+      old && { ...old, pages: old.pages.map((page) => page.map((p) => (p.username === username ? apply(p) : p))) },
+    );
+    if (changed) queryClient.setQueryData<User>(queryKeys.user(), (old) => old && { ...old, following_count: old.following_count + step });
+    return changed;
+  };
+
+  return useMutation({
+    mutationKey: ["follow"],
+    mutationFn: ({ username, follow }: { username: string; follow: boolean }) => client.setFollow(username, follow),
+    onMutate: async ({ username, follow }) => {
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: queryKeys.profile(username) }),
+        queryClient.cancelQueries({ queryKey: queryKeys.people() }),
+        queryClient.cancelQueries({ queryKey: queryKeys.user() }),
+      ]);
+      return { changed: flip(username, follow) };
+    },
+    // Undo only what this tap changed: a repeated tap that changed nothing must not flip the earlier one back.
+    onError: (_err, { username, follow }, context) => {
+      if (context?.changed) flip(username, !follow);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
+    },
+    onSettled: (_data, _err, { username }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.profile(username) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.user() }),
+      ]),
   });
 };
 
@@ -353,6 +434,8 @@ export const useCreateReview = (username: string) => {
         queryClient.invalidateQueries({ queryKey: queryKeys.activityByUser(username) }),
         queryClient.invalidateQueries({ queryKey: ["discover"] }),
         queryClient.invalidateQueries({ queryKey: queryKeys.feed() }),
+        // review_count and rating_counts on your profile
+        queryClient.invalidateQueries({ queryKey: queryKeys.user() }),
       ]),
   });
   return {
@@ -488,6 +571,7 @@ export const useEditReview = (username: string) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.review(serverData.id) });
       queryClient.invalidateQueries({ queryKey: ["discover"] });
       queryClient.invalidateQueries({ queryKey: queryKeys.feed() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user() });
     },
   });
 
