@@ -7,7 +7,6 @@ import { FieldError, Frame, Heading, PrimaryButton, TextButton } from "../../fea
 import { OnboardingContext } from "../../features/onboarding/context";
 import { MAX_PICKS, fromGrid, fromSearch, samePicks, spotOf, togglePick, type AlbumPick } from "../../features/onboarding/model";
 import { Art, F } from "../../features/story/kit";
-import { AlbumRow } from "../../features/write/bits";
 import { SEARCH_FAILED, noMatches, useAlbumSearch } from "../../lib/useAlbumSearch";
 
 export default function Albums() {
@@ -70,14 +69,13 @@ export default function Albums() {
       </View>
       <SearchBar variant="picker" value={text} onChangeText={setText} />
       {query ? (
-        <View style={[s.results, search.isPlaceholderData && s.stale]}>
+        <View style={[s.grid, search.isPlaceholderData && s.stale]}>
           {search.isLoading ? <ActivityIndicator style={s.spinner} /> : null}
           {search.isError ? <Text style={s.empty}>{SEARCH_FAILED}</Text> : null}
           {search.data?.results.length === 0 ? <Text style={s.empty}>{noMatches(text)}</Text> : null}
-          {search.data?.results.map((a) => {
-            const spot = spotOf(picks, String(a.id));
-            return <AlbumRow key={a.id} album={a} selected={spot >= 0} onPress={() => toggle(fromSearch(a))} badge={spot >= 0 ? <Badge n={spot + 1} /> : null} />;
-          })}
+          {search.data?.results.map((a) => (
+            <Tile key={a.id} album={fromSearch(a)} spot={spotOf(picks, String(a.id))} onPress={toggle} />
+          ))}
         </View>
       ) : (
         <View style={s.grid}>
@@ -125,7 +123,6 @@ const s = StyleSheet.create({
   slotArt: { aspectRatio: 1, borderRadius: 3 },
   slotEmpty: { backgroundColor: "#E0E0E0", alignItems: "center", justifyContent: "center" },
   slotNumber: { fontFamily: F.serif, fontSize: 22, color: "#9A9A9A" },
-  results: { marginHorizontal: -8 },
   stale: { opacity: 0.5 },
   spinner: { flex: 1, marginTop: 24 },
   empty: { marginVertical: 12, marginHorizontal: 8, fontFamily: F.sans, fontSize: 14, lineHeight: 21, color: "#666" },
