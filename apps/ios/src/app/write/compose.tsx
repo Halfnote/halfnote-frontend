@@ -7,10 +7,11 @@ import { BG } from "../../components";
 import { Composer } from "../../features/write/Composer";
 import { WriteContext } from "../../features/write/context";
 import { Posted } from "../../features/write/Posted";
+import { emptyDraft, type Draft } from "../../features/write/draft";
 
 export default function Compose() {
   const { discogsId = "" } = useLocalSearchParams<{ discogsId?: string }>();
-  const { album, draft, setDraft } = use(WriteContext);
+  const { album, drafts, setDrafts } = use(WriteContext);
   const preset = useAlbumDetails(album ? "" : discogsId);
   const [posted, setPosted] = useState<Review | null>(null);
 
@@ -29,8 +30,8 @@ export default function Compose() {
   return (
     <Composer
       album={current}
-      draft={draft}
-      setDraft={setDraft}
+      draft={drafts[current.id] ?? emptyDraft}
+      setDraft={(update: (d: Draft) => Draft) => setDrafts((ds) => ({ ...ds, [current.id]: update(ds[current.id] ?? emptyDraft) }))}
       onRepick={() => (album ? router.back() : router.replace("/write"))}
       onPosted={setPosted}
     />

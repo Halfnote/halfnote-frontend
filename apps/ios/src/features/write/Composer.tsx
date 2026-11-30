@@ -1,7 +1,7 @@
 import type { Review, SearchResult } from "@halfnote/data";
 import { useAlbumDetails, useCreateReview } from "@halfnote/data/react";
-import { useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeSyntheticEvent, type TextLayoutEventData } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeSyntheticEvent, type TextLayoutEventData } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path, SvgXml } from "react-native-svg";
 import { INK } from "../../components";
@@ -12,6 +12,11 @@ import { F } from "../story/kit";
 import { Cover, TopBar, byline, shared } from "./bits";
 import { Pulse } from "./motion";
 import { RateSheet, SongSheet } from "./sheets";
+
+// Breathing room when the keyboard lifts the "Your take" card: below the screen top, above the keyboard.
+// `keyboard` plus the card's bottom padding must exceed a body line (23), or iOS scrolls to the caret
+// on each new line before the body has grown.
+const CardGap = { top: 0, keyboard: 16 } as const;
 
 export function Composer({
   album,
@@ -33,6 +38,7 @@ export function Composer({
   const bodyRef = useRef<TextInput>(null);
   const bodySel = useRef({ start: 0, end: 0 });
   const full = isFullReview(draft.body);
+  const bodyLocked = draft.headline === "";
   const postable = canPost(draft) && !create.isPending;
 
   const post = () => {
@@ -64,6 +70,32 @@ export function Composer({
   const song = songs.find((x) => x.id === draft.favoriteSongId);
   const [songOrigin, setSongOrigin] = useState<string>();
 
+  // iOS only scrolls far enough to show the caret; lift the whole card above the keyboard,
+  // or pin its top when it's taller than the space left.
+  const scrollRef = useRef<ScrollView>(null);
+  const viewH = useRef(0);
+  const card = useRef({ y: 0, h: 0 });
+  const keyboardH = useRef(0);
+  const scrollCard = (pinTop: boolean) => {
+    const { y, h } = card.current;
+    const bottom = y + h + CardGap.keyboard - (viewH.current - keyboardH.current);
+    scrollRef.current?.scrollTo({ y: Math.max(0, pinTop ? Math.min(y - CardGap.top, bottom) : bottom) });
+  };
+  useEffect(() => {
+    const show = Keyboard.addListener("keyboardWillShow", (e) => {
+      keyboardH.current = e.endCoordinates.height;
+      scrollCard(true);
+    });
+    const hide = Keyboard.addListener("keyboardWillHide", () => (keyboardH.current = 0));
+    return () => (show.remove(), hide.remove());
+  }, []);
+  // As the body grows, keep the card's bottom and the gap above the keyboard in view.
+  const onCardLayout = (y: number, h: number) => {
+    const grew = h > card.current.h;
+    card.current = { y, h };
+    if (grew && keyboardH.current && bodyRef.current?.isFocused()) scrollCard(false);
+  };
+
   const focusHeadEnd = () => {
     headRef.current?.focus();
     headRef.current?.setSelection(draft.headline.length, draft.headline.length);
@@ -90,6 +122,8 @@ export function Composer({
         }
       />
       <ScrollView
+        ref={scrollRef}
+        onLayout={(e) => (viewH.current = e.nativeEvent.layout.height)}
         contentContainerStyle={[s.compose, { paddingBottom: 40 + insets.bottom }]}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
@@ -159,7 +193,7 @@ export function Composer({
           </Pressable>
         )}
 
-        <View style={s.writing}>
+        <View style={s.writing} onLayout={(e) => onCardLayout(e.nativeEvent.layout.y, e.nativeEvent.layout.height)}>
           <View style={s.writingHead}>
             <Text style={s.writingLabel}>Your take</Text>
             <Text style={s.meta12}>{full ? "Full review" : "Short take"}</Text>
@@ -185,22 +219,25 @@ export function Composer({
               />
             </View>
             <View style={[s.rule, { backgroundColor: full ? "#C6C6C6" : "#DFDFDF" }]} />
-            <TextInput
-              ref={bodyRef}
-              style={[s.body, { minHeight: full ? 200 : 60 }]}
-              value={draft.body}
-              onChangeText={(t) => setDraft((d) => ({ ...d, body: t }))}
-              onSelectionChange={(e) => (bodySel.current = e.nativeEvent.selection)}
-              onKeyPress={(e) => {
-                if (e.nativeEvent.key === "Backspace" && bodySel.current.start === 0 && bodySel.current.end === 0) focusHeadEnd();
-              }}
-              onFocus={() => draft.headline === "" && headRef.current?.focus()}
-              placeholder="Keep going and it becomes a full review."
-              placeholderTextColor="#8A8A8A"
-              accessibilityLabel="Full review"
-              multiline
-              scrollEnabled={false}
-            />
+            {/* The body opens once the headline has words; until then a tap lands on the headline. */}
+            <Pressable onPress={focusHeadEnd} disabled={!bodyLocked} accessible={false}>
+              <TextInput
+                ref={bodyRef}
+                style={[s.body, bodyLocked && s.locked]}
+                editable={!bodyLocked}
+                value={draft.body}
+                onChangeText={(t) => setDraft((d) => ({ ...d, body: t }))}
+                onSelectionChange={(e) => (bodySel.current = e.nativeEvent.selection)}
+                onKeyPress={(e) => {
+                  if (e.nativeEvent.key === "Backspace" && bodySel.current.start === 0 && bodySel.current.end === 0) focusHeadEnd();
+                }}
+                placeholder="Keep going and it becomes a full review."
+                placeholderTextColor="#8A8A8A"
+                accessibilityLabel="Full review"
+                multiline
+                scrollEnabled={false}
+              />
+            </Pressable>
           </View>
           {create.isError && <Text style={s.error}>{create.error.message}</Text>}
         </View>
@@ -256,7 +293,8 @@ const s = StyleSheet.create({
   headline: { height: 90, padding: 0, fontFamily: F.serif, fontSize: 26, lineHeight: 30, color: INK },
   twin: { position: "absolute", top: 0, left: 0, right: 0, height: undefined, opacity: 0, pointerEvents: "none" },
   rule: { marginTop: 8, marginBottom: 10, height: 1 },
-  body: { padding: 0, fontFamily: F.sans, fontSize: 15, lineHeight: 23, color: "#222", textAlignVertical: "top" },
+  body: { minHeight: 60, padding: 0, fontFamily: F.sans, fontSize: 15, lineHeight: 23, color: "#222", textAlignVertical: "top" },
+  locked: { opacity: 0.4, pointerEvents: "none" },
   error: { fontFamily: F.sans500, fontSize: 13, color: "#B3261E" },
   songPos: { width: 28, fontFamily: F.sans, fontSize: 12, color: INK, opacity: 0.6 },
 });
