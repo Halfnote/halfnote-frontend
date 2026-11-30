@@ -14,7 +14,9 @@ import { Pulse } from "./motion";
 import { RateSheet, SongSheet } from "./sheets";
 
 // Breathing room when the keyboard lifts the "Your take" card: below the screen top, above the keyboard.
-const CardGap = { top: 8, keyboard: 16 } as const;
+// `keyboard` plus the card's bottom padding must exceed a body line (23), or iOS scrolls to the caret
+// on each new line before the body has grown.
+const CardGap = { top: 0, keyboard: 16 } as const;
 
 export function Composer({
   album,
@@ -73,14 +75,26 @@ export function Composer({
   const scrollRef = useRef<ScrollView>(null);
   const viewH = useRef(0);
   const card = useRef({ y: 0, h: 0 });
+  const keyboardH = useRef(0);
+  const scrollCard = (pinTop: boolean) => {
+    const { y, h } = card.current;
+    const bottom = y + h + CardGap.keyboard - (viewH.current - keyboardH.current);
+    scrollRef.current?.scrollTo({ y: Math.max(0, pinTop ? Math.min(y - CardGap.top, bottom) : bottom) });
+  };
   useEffect(() => {
-    const sub = Keyboard.addListener("keyboardWillShow", (e) => {
-      const visible = viewH.current - e.endCoordinates.height;
-      const { y, h } = card.current;
-      scrollRef.current?.scrollTo({ y: Math.max(0, Math.min(y - CardGap.top, y + h + CardGap.keyboard - visible)) });
+    const show = Keyboard.addListener("keyboardWillShow", (e) => {
+      keyboardH.current = e.endCoordinates.height;
+      scrollCard(true);
     });
-    return () => sub.remove();
+    const hide = Keyboard.addListener("keyboardWillHide", () => (keyboardH.current = 0));
+    return () => (show.remove(), hide.remove());
   }, []);
+  // As the body grows, keep the card's bottom and the gap above the keyboard in view.
+  const onCardLayout = (y: number, h: number) => {
+    const grew = h > card.current.h;
+    card.current = { y, h };
+    if (grew && keyboardH.current && bodyRef.current?.isFocused()) scrollCard(false);
+  };
 
   const focusHeadEnd = () => {
     headRef.current?.focus();
@@ -179,7 +193,7 @@ export function Composer({
           </Pressable>
         )}
 
-        <View style={s.writing} onLayout={(e) => (card.current = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height })}>
+        <View style={s.writing} onLayout={(e) => onCardLayout(e.nativeEvent.layout.y, e.nativeEvent.layout.height)}>
           <View style={s.writingHead}>
             <Text style={s.writingLabel}>Your take</Text>
             <Text style={s.meta12}>{full ? "Full review" : "Short take"}</Text>
@@ -209,7 +223,7 @@ export function Composer({
             <Pressable onPress={focusHeadEnd} disabled={!bodyLocked} accessible={false}>
               <TextInput
                 ref={bodyRef}
-                style={[s.body, { minHeight: full ? 200 : 60 }, bodyLocked && s.locked]}
+                style={[s.body, bodyLocked && s.locked]}
                 editable={!bodyLocked}
                 value={draft.body}
                 onChangeText={(t) => setDraft((d) => ({ ...d, body: t }))}
@@ -279,7 +293,7 @@ const s = StyleSheet.create({
   headline: { height: 90, padding: 0, fontFamily: F.serif, fontSize: 26, lineHeight: 30, color: INK },
   twin: { position: "absolute", top: 0, left: 0, right: 0, height: undefined, opacity: 0, pointerEvents: "none" },
   rule: { marginTop: 8, marginBottom: 10, height: 1 },
-  body: { padding: 0, fontFamily: F.sans, fontSize: 15, lineHeight: 23, color: "#222", textAlignVertical: "top" },
+  body: { minHeight: 60, padding: 0, fontFamily: F.sans, fontSize: 15, lineHeight: 23, color: "#222", textAlignVertical: "top" },
   locked: { opacity: 0.4, pointerEvents: "none" },
   error: { fontFamily: F.sans500, fontSize: 13, color: "#B3261E" },
   songPos: { width: 28, fontFamily: F.sans, fontSize: 12, color: INK, opacity: 0.6 },
