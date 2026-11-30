@@ -36,6 +36,7 @@ export function Composer({
   const bodyRef = useRef<TextInput>(null);
   const bodySel = useRef({ start: 0, end: 0 });
   const full = isFullReview(draft.body);
+  const bodyLocked = draft.headline === "";
   const postable = canPost(draft) && !create.isPending;
 
   const post = () => {
@@ -204,22 +205,25 @@ export function Composer({
               />
             </View>
             <View style={[s.rule, { backgroundColor: full ? "#C6C6C6" : "#DFDFDF" }]} />
-            <TextInput
-              ref={bodyRef}
-              style={[s.body, { minHeight: full ? 200 : 60 }]}
-              value={draft.body}
-              onChangeText={(t) => setDraft((d) => ({ ...d, body: t }))}
-              onSelectionChange={(e) => (bodySel.current = e.nativeEvent.selection)}
-              onKeyPress={(e) => {
-                if (e.nativeEvent.key === "Backspace" && bodySel.current.start === 0 && bodySel.current.end === 0) focusHeadEnd();
-              }}
-              onFocus={() => draft.headline === "" && headRef.current?.focus()}
-              placeholder="Keep going and it becomes a full review."
-              placeholderTextColor="#8A8A8A"
-              accessibilityLabel="Full review"
-              multiline
-              scrollEnabled={false}
-            />
+            {/* The body opens once the headline has words; until then a tap lands on the headline. */}
+            <Pressable onPress={focusHeadEnd} disabled={!bodyLocked} accessible={false}>
+              <TextInput
+                ref={bodyRef}
+                style={[s.body, { minHeight: full ? 200 : 60 }, bodyLocked && s.locked]}
+                editable={!bodyLocked}
+                value={draft.body}
+                onChangeText={(t) => setDraft((d) => ({ ...d, body: t }))}
+                onSelectionChange={(e) => (bodySel.current = e.nativeEvent.selection)}
+                onKeyPress={(e) => {
+                  if (e.nativeEvent.key === "Backspace" && bodySel.current.start === 0 && bodySel.current.end === 0) focusHeadEnd();
+                }}
+                placeholder="Keep going and it becomes a full review."
+                placeholderTextColor="#8A8A8A"
+                accessibilityLabel="Full review"
+                multiline
+                scrollEnabled={false}
+              />
+            </Pressable>
           </View>
           {create.isError && <Text style={s.error}>{create.error.message}</Text>}
         </View>
@@ -276,6 +280,7 @@ const s = StyleSheet.create({
   twin: { position: "absolute", top: 0, left: 0, right: 0, height: undefined, opacity: 0, pointerEvents: "none" },
   rule: { marginTop: 8, marginBottom: 10, height: 1 },
   body: { padding: 0, fontFamily: F.sans, fontSize: 15, lineHeight: 23, color: "#222", textAlignVertical: "top" },
+  locked: { opacity: 0.4, pointerEvents: "none" },
   error: { fontFamily: F.sans500, fontSize: 13, color: "#B3261E" },
   songPos: { width: 28, fontFamily: F.sans, fontSize: 12, color: INK, opacity: 0.6 },
 });
