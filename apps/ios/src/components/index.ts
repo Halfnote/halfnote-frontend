@@ -10,3 +10,4 @@ export * from "./ItemRow";
 export * from "./TopReviewCard";
 export * from "./SearchBar";
 export * from "./motion";
+export * from "./FaceGrid";

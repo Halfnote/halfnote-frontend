@@ -5,12 +5,12 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { BG, INK } from "../../components";
 import { F } from "../story/kit";
 
-export function TopBar({ title, right }: { title: string; right?: ReactNode }) {
+export function TopBar({ title, right, onCancel }: { title: string; right?: ReactNode; onCancel?: () => void }) {
   const navigation = useNavigation();
   // The parent is the root stack, so Cancel closes all of Write instead of popping back to the picker.
   return (
     <View style={shared.bar}>
-      <Pressable role="button" onPress={() => navigation.getParent()?.goBack()} hitSlop={8} style={shared.cancel}>
+      <Pressable role="button" onPress={onCancel ?? (() => navigation.getParent()?.goBack())} hitSlop={8} style={shared.cancel}>
         <Text style={shared.cancelText}>Cancel</Text>
       </Pressable>
       <Text style={shared.barTitle}>{title}</Text>

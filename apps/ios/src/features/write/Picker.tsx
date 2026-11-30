@@ -8,7 +8,18 @@ import { SEARCH_FAILED, noMatches, useAlbumSearch } from "../../lib/useAlbumSear
 import { F } from "../story/kit";
 import { AlbumRow, TopBar, shared } from "./bits";
 
-export function Picker({ onPick }: { onPick: (album: SearchResult) => void }) {
+/** Album search, opening on recently viewed. Write's first step; Edit Profile reuses it for a banner slot. */
+export function Picker({
+  onPick,
+  title = "New review",
+  heading = "What are you listening to?",
+  onCancel,
+}: {
+  onPick: (album: SearchResult) => void;
+  title?: string;
+  heading?: string;
+  onCancel?: () => void;
+}) {
   const insets = useSafeAreaInsets();
   const [text, setText] = useState("");
   const { query, search } = useAlbumSearch(text);
@@ -30,9 +41,9 @@ export function Picker({ onPick }: { onPick: (album: SearchResult) => void }) {
 
   return (
     <View style={[shared.screen, { paddingTop: insets.top }]}>
-      <TopBar title="New review" />
+      <TopBar title={title} onCancel={onCancel} />
       <View style={s.pickHead}>
-        <Text style={s.pickTitle}>What are you listening to?</Text>
+        <Text style={s.pickTitle}>{heading}</Text>
         <SearchBar variant="picker" value={text} onChangeText={setText} autoFocus />
         <Text style={s.listLabel}>{label}</Text>
       </View>

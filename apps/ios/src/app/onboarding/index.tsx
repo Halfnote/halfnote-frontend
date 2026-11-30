@@ -1,25 +1,14 @@
-import { ApiError, type UsernameAvailability } from "@halfnote/data";
+import { ApiError } from "@halfnote/data";
 import { useDebounce, useSaveProfile, useUsernameAvailable } from "@halfnote/data/react";
 import { router } from "expo-router";
 import { use, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SUB } from "../../components";
-import { ERROR, Field, FieldError, Frame, Heading, OFFLINE, OK, PrimaryButton } from "../../features/onboarding/bits";
+import { Field, FieldError, Frame, Heading, OFFLINE, PrimaryButton, handleNote } from "../../features/onboarding/bits";
 import { OnboardingContext } from "../../features/onboarding/context";
 import { cleanHandle, suggestHandle, validHandle } from "../../features/onboarding/model";
 import { logout, setUsername } from "../../lib/session";
 import { F } from "../../features/story/kit";
-
-const TAKEN = { text: "Taken", color: ERROR };
-
-function handleNote(handle: string, valid: boolean, lost: string, checked?: UsernameAvailability) {
-  if (handle && !valid) return { text: "2–24 letters, numbers, . or _", color: ERROR };
-  if (handle && handle === lost) return TAKEN;
-  if (checked?.available) return { text: "Available", color: OK };
-  if (checked?.error === "taken") return TAKEN;
-  if (checked) return { text: "Not available", color: ERROR };
-  return undefined;
-}
 
 function saveError(e: unknown) {
   if (!e) return undefined;
