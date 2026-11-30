@@ -14,7 +14,7 @@ async function leave(write: boolean) {
   await leaveOnboarding();
   // The root layout unlocks these routes when it re-renders with the new session.
   setTimeout(() => {
-    router.replace("/activity");
+    router.replace("/");
     if (write) router.push("/write");
   }, 0);
 }
@@ -44,7 +44,7 @@ export default function Done() {
         </Text>
         <Text style={s.note}>{picks.length > 0 ? "Your banner and face are set." : "Your face is set."} Start with something you played this week.</Text>
         <PrimaryButton label="Write your first review" onPress={() => void leave(true)} />
-        <TextButton label="Go to Activity" onPress={() => void leave(false)} />
+        <TextButton label="Go to Discover" onPress={() => void leave(false)} />
       </Rise>
     </View>
   );
