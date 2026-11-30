@@ -50,7 +50,7 @@ export default function Albums() {
       }
     >
       <View>
-        <Heading>{"AlbumPick up to four that\nsay who you are"}</Heading>
+        <Heading>{"Pick four that\nsay who you are"}</Heading>
         <Text style={s.intro}>They become the banner on your profile. You can swap them any time from Edit profile.</Text>
       </View>
       <View style={s.slots}>
