@@ -51,7 +51,7 @@ export default function Albums() {
     >
       <View>
         <Heading>{"Pick four that\nsay who you are"}</Heading>
-        <Text style={s.intro}>They become the banner on your profile. You can swap them any time from Edit profile.</Text>
+        <Text style={s.intro}>They become the banner on your profile. You can swap them any time.</Text>
       </View>
       <View style={s.slots}>
         {Array.from({ length: MAX_PICKS }, (_, i) => {
