@@ -1,7 +1,7 @@
 import type { Review, SearchResult } from "@halfnote/data";
 import { useAlbumDetails, useCreateReview } from "@halfnote/data/react";
-import { useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeSyntheticEvent, type TextLayoutEventData } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeSyntheticEvent, type TextLayoutEventData } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path, SvgXml } from "react-native-svg";
 import { INK } from "../../components";
@@ -12,6 +12,9 @@ import { F } from "../story/kit";
 import { Cover, TopBar, byline, shared } from "./bits";
 import { Pulse } from "./motion";
 import { RateSheet, SongSheet } from "./sheets";
+
+// Breathing room when the keyboard lifts the "Your take" card: below the screen top, above the keyboard.
+const CardGap = { top: 8, keyboard: 16 } as const;
 
 export function Composer({
   album,
@@ -64,6 +67,20 @@ export function Composer({
   const song = songs.find((x) => x.id === draft.favoriteSongId);
   const [songOrigin, setSongOrigin] = useState<string>();
 
+  // iOS only scrolls far enough to show the caret; lift the whole card above the keyboard,
+  // or pin its top when it's taller than the space left.
+  const scrollRef = useRef<ScrollView>(null);
+  const viewH = useRef(0);
+  const card = useRef({ y: 0, h: 0 });
+  useEffect(() => {
+    const sub = Keyboard.addListener("keyboardWillShow", (e) => {
+      const visible = viewH.current - e.endCoordinates.height;
+      const { y, h } = card.current;
+      scrollRef.current?.scrollTo({ y: Math.max(0, Math.min(y - CardGap.top, y + h + CardGap.keyboard - visible)) });
+    });
+    return () => sub.remove();
+  }, []);
+
   const focusHeadEnd = () => {
     headRef.current?.focus();
     headRef.current?.setSelection(draft.headline.length, draft.headline.length);
@@ -90,6 +107,8 @@ export function Composer({
         }
       />
       <ScrollView
+        ref={scrollRef}
+        onLayout={(e) => (viewH.current = e.nativeEvent.layout.height)}
         contentContainerStyle={[s.compose, { paddingBottom: 40 + insets.bottom }]}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
@@ -159,7 +178,7 @@ export function Composer({
           </Pressable>
         )}
 
-        <View style={s.writing}>
+        <View style={s.writing} onLayout={(e) => (card.current = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height })}>
           <View style={s.writingHead}>
             <Text style={s.writingLabel}>Your take</Text>
             <Text style={s.meta12}>{full ? "Full review" : "Short take"}</Text>
