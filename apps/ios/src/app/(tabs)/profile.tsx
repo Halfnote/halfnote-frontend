@@ -2,13 +2,12 @@ import { useUser } from "@halfnote/data/react";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import Svg, { Circle, Path, SvgXml } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
 import { BG, INK } from "../../components";
 import { NAVBAR_CLEARANCE } from "../../components/Navbar";
 import { OFFLINE, TextButton } from "../../features/onboarding/bits";
 import { ProfileView } from "../../features/profile/ProfileView";
 import { F } from "../../features/story/kit";
-import { LOGO } from "../../svg/logo";
 
 export default function MyProfile() {
   const user = useUser();
