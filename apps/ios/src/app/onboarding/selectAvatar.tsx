@@ -1,17 +1,15 @@
-import { AVATAR_PRESETS, ApiError, type AvatarPreset } from "@halfnote/data";
+import { ApiError } from "@halfnote/data";
 import { useSaveProfile } from "@halfnote/data/react";
 import { router } from "expo-router";
 import { use } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { BG, INK, Pulse } from "../../components";
+import { FaceGrid, Pulse, faceName } from "../../components";
 import { FACES } from "../../svg/faces";
 import { FieldError, Frame, Heading, OFFLINE, PrimaryButton } from "../../features/onboarding/bits";
 import { OnboardingContext } from "../../features/onboarding/context";
 import { storeOnboarded } from "../../lib/session";
 import { F } from "../../features/story/kit";
-
-const nameOf = (face: AvatarPreset) => face[0].toUpperCase() + face.slice(1);
 
 function saveError(e: unknown) {
   if (!e) return undefined;
@@ -55,17 +53,9 @@ export default function Face() {
         <Pulse key={face}>
           <SvgXml xml={FACES[face]} width={132} height={132} />
         </Pulse>
-        <Text style={s.name}>{nameOf(face)}</Text>
+        <Text style={s.name}>{faceName(face)}</Text>
       </View>
-      <View style={s.grid}>
-        {AVATAR_PRESETS.map((key) => (
-          <View key={key} style={s.cell}>
-            <Pressable role="button" aria-selected={key === face} accessibilityLabel={nameOf(key)} disabled={save.isPending} onPress={() => update({ face: key })} style={[s.face, key === face && s.faceOn]}>
-              <SvgXml xml={FACES[key]} width={68} height={68} />
-            </Pressable>
-          </View>
-        ))}
-      </View>
+      <FaceGrid value={face} onChange={(key) => update({ face: key })} size={68} disabled={save.isPending} />
     </Frame>
   );
 }
@@ -74,8 +64,4 @@ const s = StyleSheet.create({
   intro: { marginTop: 10, fontFamily: F.sans, fontSize: 14, lineHeight: 20, color: "#555" },
   preview: { marginTop: 12, marginBottom: 14, alignItems: "center", gap: 10 },
   name: { fontFamily: F.sans, fontSize: 14, color: "#444" },
-  grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 14 },
-  cell: { width: "25%", alignItems: "center" },
-  face: { width: 68, height: 68, borderRadius: 34 },
-  faceOn: { boxShadow: `0 0 0 3px ${BG}, 0 0 0 5px ${INK}` },
 });

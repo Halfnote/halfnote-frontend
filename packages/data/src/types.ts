@@ -9,9 +9,15 @@ export interface User {
   name?: string;
   display_name: string;
   bio?: string;
-  location?: string;
+  pronouns: string;
+  /** null when the owner hides it from others; "" when unset. */
+  location: string | null;
   avatar?: string;
   avatar_preset: AvatarPreset | null;
+  /** Reviews rated 1 to 10, index 0 is 1. Unrated reviews aren't counted. null when hidden from others. */
+  rating_counts: number[] | null;
+  show_location: boolean;
+  show_rating_spread: boolean;
   /** Own profile only. */
   needs_onboarding?: boolean;
   banner?: string; // Profile banner image URL
@@ -297,6 +303,20 @@ export interface AuthResponse {
 
 // ============= Like & Follow Response Types =============
 
+export interface FollowPerson {
+  id: number;
+  username: string;
+  display_name: string;
+  avatar: string | null;
+  avatar_preset: AvatarPreset | null;
+  bio: string;
+  follower_count: number;
+  following_count: number;
+  review_count: number;
+  /** Whether you follow them; false on your own row. */
+  is_following: boolean;
+}
+
 export interface FollowResponse {
   action: "followed" | "unfollowed";
   target_user: string;
@@ -349,12 +369,6 @@ export interface SearchAlbumsResponse {
 
 export interface SearchUsersResponse {
   users: UserResult[];
-}
-
-export interface GenreStatsResponse {
-  user: string;
-  genres: Genre[];
-  message: string;
 }
 
 export interface GenresResponse {

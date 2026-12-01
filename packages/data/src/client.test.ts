@@ -35,12 +35,15 @@ test("FormData body: sends multipart fields and files, no hand-set content type"
   stubFetch(200, { username: "odi" });
   const client = createHalfnoteClient({ baseUrl: "/api/halfnote" });
   const avatar = new Blob(["png-bytes"], { type: "image/png" });
-  await client.editProfile({ name: "odi", bio: "", avatar });
+  await client.editProfile({ name: "odi", bio: "", showLocation: false, avatar });
 
   const body = calls[0].init.body;
   assert.ok(body instanceof FormData, "body is FormData");
   assert.equal(body.get("name"), "odi");
-  assert.equal(body.has("bio"), false, "empty fields are omitted");
+  assert.equal(body.get("bio"), "", "an empty field is sent, so it clears");
+  assert.equal(body.get("show_location"), "false");
+  assert.equal(body.has("location"), false, "unset fields are left out");
+  assert.equal(body.has("show_rating_spread"), false);
   assert.equal(await (body.get("avatar") as Blob).text(), "png-bytes");
   assert.equal(calls[0].init.method, "PUT");
   assert.equal("Content-Type" in calls[0].init.headers, false);
