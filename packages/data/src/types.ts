@@ -303,7 +303,6 @@ export interface AuthResponse {
 
 // ============= Like & Follow Response Types =============
 
-/** A row of a followers or following list. */
 export interface FollowPerson {
   id: number;
   username: string;

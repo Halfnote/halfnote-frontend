@@ -31,10 +31,7 @@ export default function MyProfile() {
 function Header() {
   return (
     <View style={{ height: 64, paddingHorizontal: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-      <View accessible accessibilityRole="image" accessibilityLabel="halfnote">
-        <SvgXml xml={LOGO} width={73} height={26} />
-      </View>
-      <View style={{ flexDirection: "row", gap: 8 }}>
+      <View style={{ flexDirection: "row", gap: 8, marginLeft: 'auto' }}>
         <Round label="Search" onPress={() => router.push("/search")}>
           <Svg width={17} height={17} viewBox="0 0 20 20" fill="none" stroke={INK} strokeWidth={1.7} strokeLinecap="round">
             <Circle cx={8.5} cy={8.5} r={6} />

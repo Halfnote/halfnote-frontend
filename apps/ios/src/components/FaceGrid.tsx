@@ -6,7 +6,6 @@ import { BG, INK } from "./theme";
 
 export const faceName = (face: AvatarPreset) => face[0].toUpperCase() + face.slice(1);
 
-/** The eight faces, four to a row; the picked one is ringed. */
 export function FaceGrid({ value, onChange, size, disabled, ring = BG }: { value: AvatarPreset; onChange: (face: AvatarPreset) => void; size: number; disabled?: boolean; ring?: string }) {
   return (
     <View role="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", rowGap: 14 }}>

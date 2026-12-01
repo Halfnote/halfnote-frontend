@@ -9,6 +9,8 @@ export default function Pick() {
   if (discogsId) return <Redirect href={{ pathname: "/write/compose", params: { discogsId } }} />;
   return (
     <Picker
+      title="New review"
+      heading="What are you listening to?"
       onPick={(picked) => {
         setAlbum(picked);
         router.push("/write/compose");

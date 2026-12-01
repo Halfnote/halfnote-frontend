@@ -28,17 +28,14 @@ function Form({ user }: { user: User }) {
   const save = useSaveProfile();
   const saveBanner = useSetFavoriteAlbums();
   const [draft, setDraft] = useState(() => draftOf(user));
-  const [showLocation, setShowLocation] = useState(user.show_location);
-  const [showRatingSpread, setShowRatingSpread] = useState(user.show_rating_spread);
   const [slot, setSlot] = useState<number | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failed, setFailed] = useState("");
   const [lost, setLost] = useState("");
 
   const edit = (change: Partial<ProfileDraft>) => setDraft((d) => ({ ...d, ...change }));
-  const current = { ...draft, showLocation, showRatingSpread };
   // `user` is the saved profile: after a save that half worked, only what is still different goes again.
-  const pending = changes(draftOf(user), current);
+  const pending = changes(draftOf(user), draft);
   const dirty = Object.keys(pending.profile).length > 0 || pending.banner !== null;
 
   const handle = draft.username;
@@ -191,8 +188,8 @@ function Form({ user }: { user: User }) {
           On your profile
         </Text>
         <View style={{ marginHorizontal: 20, borderRadius: 14, backgroundColor: "#FFFFFF", overflow: "hidden" }}>
-          <Switch label="Rating breakdown" enabled={showRatingSpread} setEnabled={setShowRatingSpread} />
-          <Switch label="Location" note="Shown under your bio" enabled={showLocation} setEnabled={setShowLocation} rule />
+          <Switch label="Rating breakdown" enabled={draft.showRatingSpread} setEnabled={(showRatingSpread) => edit({ showRatingSpread })} />
+          <Switch label="Location" note="Shown under your bio" enabled={draft.showLocation} setEnabled={(showLocation) => edit({ showLocation })} rule />
         </View>
         <View style={{ marginTop: 12, marginHorizontal: 20 }}>
           <FieldError text={failed} />
@@ -201,14 +198,14 @@ function Form({ user }: { user: User }) {
 
       <Modal visible={slot !== null} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setSlot(null)}>
         {slot !== null ? (
-          <Picker title={`Banner album ${slot + 1}`} heading="Pick an album for your banner" onCancel={() => setSlot(null)} onPick={(album) => pick(slot, fromSearch(album))} />
+          <Picker title="" heading="Pick an album" onCancel={() => setSlot(null)} onPick={(album) => pick(slot, fromSearch(album))} />
         ) : null}
       </Modal>
     </KeyboardAvoidingView>
   );
 }
 
-function Switch({ label, note, enabled, setEnabled, rule }: { label: string; note?: string; enabled: boolean; setEnabled: (on: boolean | ((on: boolean) => boolean)) => void; rule?: boolean }) {
+function Switch({ label, note, enabled, setEnabled, rule }: { label: string; note?: string; enabled: boolean; setEnabled: (on: boolean) => void; rule?: boolean }) {
   return (
     <View style={{ minHeight: 58, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12, borderTopWidth: rule ? 1 : 0, borderTopColor: "#DFDFDF" }}>
       <View style={{ flex: 1, gap: 2 }}>

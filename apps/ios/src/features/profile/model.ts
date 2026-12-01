@@ -19,13 +19,11 @@ export function spread(counts: number[]): { bars: SpreadBar[]; average: number |
   };
 }
 
-/** "788", "1.2k" */
 export const shortCount = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));
 
 export const BIO_MAX = 60;
 export const PRONOUNS_MAX = 24;
 
-/** What Edit Profile edits, as text fields hold it. */
 export interface ProfileDraft {
   name: string;
   username: string;

@@ -178,7 +178,6 @@ export const useUserProfile = (username: string) => {
   });
 };
 
-/** Newest first: the server's default page, or the newest `limit`. */
 export const useUserReviews = (username: string, limit?: number) => {
   const client = useClient();
   return useQuery<Review[]>({
@@ -190,7 +189,6 @@ export const useUserReviews = (username: string, limit?: number) => {
 
 const PAGE = 20;
 
-/** Every review, newest first, 20 at a time: call fetchNextPage at the end of the list. */
 export const useUserReviewPages = (username: string) => {
   const client = useClient();
   return useInfiniteQuery({
@@ -203,7 +201,6 @@ export const useUserReviewPages = (username: string) => {
   });
 };
 
-/** A followers or following list, 20 at a time. */
 export const usePeople = (username: string, kind: "followers" | "following") => {
   const client = useClient();
   return useInfiniteQuery({

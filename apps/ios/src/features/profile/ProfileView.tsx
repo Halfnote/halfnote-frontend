@@ -14,12 +14,6 @@ import { shortCount, spread } from "./model";
 const DARK = "#1d1d1d";
 const GREY = "#E1E1E1";
 
-export const profileLink = (username: string) => `https://halfnote.fm/@${username}`;
-
-/**
- * Your own profile (`owner`) or someone else's: the same sheet, with Edit profile in place of Follow.
- * `top` sits above the banner (the tab's header, or nothing under a pushed screen's header).
- */
 export function ProfileView({ user, owner, top, bottom, onRefresh }: { user: User; owner: boolean; top?: ReactNode; bottom: number; onRefresh: () => Promise<unknown> }) {
   const reviews = useUserReviews(user.username, 5);
   const scroll = useRef<ScrollView>(null);
@@ -32,7 +26,7 @@ export function ProfileView({ user, owner, top, bottom, onRefresh }: { user: Use
     void Promise.all([onRefresh(), reviews.refetch()]).finally(() => setRefreshing(false));
   };
   const copyLink = async () => {
-    await Clipboard.setStringAsync(profileLink(user.username));
+    await Clipboard.setStringAsync(`https://halfnote.fm/@${user.username}`);
     setToast("Profile link copied");
   };
   const people = (tab: "followers" | "following") => router.push({ pathname: "/user/[username]/people", params: { username: user.username, tab } });
@@ -131,7 +125,6 @@ function Button({ label, onPress, dark, icon }: { label: string; onPress: () => 
   );
 }
 
-/** Follow / Following for one person. The counts it touches change at once; see useFollow. */
 export function FollowButton({ username, following, compact }: { username: string; following: boolean; compact?: boolean }) {
   const follow = useFollow();
   return (

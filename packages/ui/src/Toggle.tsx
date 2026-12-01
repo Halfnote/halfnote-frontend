@@ -1,10 +1,9 @@
-import type { Dispatch, SetStateAction } from "react";
 import { Pressable, View } from "react-native";
 import { shadowMd, tw } from "./tw";
 
 interface ToggleProps {
   enabled: boolean;
-  setEnabled: Dispatch<SetStateAction<boolean>>;
+  setEnabled: (on: boolean) => void;
   label?: string;
 }
 

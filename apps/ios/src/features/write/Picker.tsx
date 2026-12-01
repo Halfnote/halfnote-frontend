@@ -8,16 +8,15 @@ import { SEARCH_FAILED, noMatches, useAlbumSearch } from "../../lib/useAlbumSear
 import { F } from "../story/kit";
 import { AlbumRow, TopBar, shared } from "./bits";
 
-/** Album search, opening on recently viewed. Write's first step; Edit Profile reuses it for a banner slot. */
 export function Picker({
   onPick,
-  title = "New review",
-  heading = "What are you listening to?",
+  title,
+  heading,
   onCancel,
 }: {
   onPick: (album: SearchResult) => void;
-  title?: string;
-  heading?: string;
+  title: string;
+  heading: string;
   onCancel?: () => void;
 }) {
   const insets = useSafeAreaInsets();
