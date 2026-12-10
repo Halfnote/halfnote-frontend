@@ -1,12 +1,12 @@
 import type { FollowPerson } from "@halfnote/data";
-import { usePeople, useUser } from "@halfnote/data/react";
+import { usePeople, useProfile, useUser } from "@halfnote/data/react";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar, BG, INK, PageHeader, SUB } from "../../../components";
 import { TextButton } from "../../../features/onboarding/bits";
-import { FollowButton, useProfile } from "../../../features/profile/ProfileView";
+import { FollowButton } from "../../../features/profile/ProfileView";
 import { labelColor } from "../../../features/story/draft";
 import { F } from "../../../features/story/kit";
 

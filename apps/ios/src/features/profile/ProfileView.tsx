@@ -1,5 +1,5 @@
 import type { Review, User } from "@halfnote/data";
-import { useFollow, useUser, useUserProfile, useUserReviews } from "@halfnote/data/react";
+import { useFollow, useUserReviews } from "@halfnote/data/react";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -238,12 +238,4 @@ function Toast({ text, bottom, setText }: { text: string; bottom: number; setTex
       </Animated.View>
     </View>
   );
-}
-
-/** Someone's profile; yours comes from your own (always fresh) profile query instead. */
-export function useProfile(username: string) {
-  const me = useUser();
-  const owner = me.data?.username === username;
-  const other = useUserProfile(owner ? "" : username);
-  return { user: owner ? me.data : other.data, owner, query: owner ? me : other };
 }

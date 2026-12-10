@@ -178,6 +178,14 @@ export const useUserProfile = (username: string) => {
   });
 };
 
+/** Someone's profile; yours comes from your own (always fresh) profile query instead. */
+export function useProfile(username: string) {
+  const me = useUser();
+  const owner = me.data?.username === username;
+  const other = useUserProfile(owner ? "" : username);
+  return { user: owner ? me.data : other.data, owner, query: owner ? me : other };
+}
+
 export const useUserReviews = (username: string, limit?: number) => {
   const client = useClient();
   return useQuery<Review[]>({

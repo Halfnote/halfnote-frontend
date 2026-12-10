@@ -1,8 +1,9 @@
+import { useProfile } from "@halfnote/data/react";
 import { useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BG, PageHeader, SUB } from "../../../components";
-import { ProfileView, useProfile } from "../../../features/profile/ProfileView";
+import { ProfileView } from "../../../features/profile/ProfileView";
 import { F } from "../../../features/story/kit";
 
 export default function Profile() {
