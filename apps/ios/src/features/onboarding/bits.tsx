@@ -1,3 +1,4 @@
+import type { UsernameAvailability } from "@halfnote/data";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
@@ -8,6 +9,18 @@ import { F, font } from "../story/kit";
 export const ERROR = "#B3261E";
 export const OK = "#2F6B3A";
 export const OFFLINE = "Couldn't reach halfnote. Check your connection and try again.";
+
+const TAKEN = { text: "Taken", color: ERROR };
+
+/** The live note beside a Username field. `lost` is a name the server refused after the check passed. */
+export function handleNote(handle: string, valid: boolean, lost: string, checked?: UsernameAvailability) {
+  if (handle && !valid) return { text: "2–24 letters, numbers, . or _", color: ERROR };
+  if (handle && handle === lost) return TAKEN;
+  if (checked?.available) return { text: "Available", color: OK };
+  if (checked?.error === "taken") return TAKEN;
+  if (checked) return { text: "Not available", color: ERROR };
+  return undefined;
+}
 
 export const Heading = ({ children }: { children: string }) => (
   <Text role="heading" style={[font(F.serif, 36, 1), { color: INK }]}>

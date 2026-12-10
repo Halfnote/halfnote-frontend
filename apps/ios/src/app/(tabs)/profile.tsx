@@ -1,32 +1,59 @@
-import { ApiError } from "@halfnote/data";
-import { useDeleteMe } from "@halfnote/data/react";
-import { Alert, Pressable, Text } from "react-native";
-import { TabPlaceholder } from "../../components/Navbar";
-import { logout } from "../../lib/session";
+import { useUser } from "@halfnote/data/react";
+import { router } from "expo-router";
+import type { ReactNode } from "react";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
+import { BG, INK } from "../../components";
+import { NAVBAR_CLEARANCE } from "../../components/Navbar";
+import { OFFLINE, TextButton } from "../../features/onboarding/bits";
+import { ProfileView } from "../../features/profile/ProfileView";
+import { F } from "../../features/story/kit";
 
-export default function Profile() {
-  const deleteMe = useDeleteMe();
-
-  const remove = () =>
-    deleteMe.mutate(undefined, {
-      onSuccess: () => void logout(),
-      onError: (e) => Alert.alert("Couldn't delete your account", e instanceof ApiError ? e.message : "Check your connection and try again."),
-    });
-
-  const confirm = () =>
-    Alert.alert("Delete your account?", "Your profile, reviews, follows and favourite albums are deleted for good.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete account", style: "destructive", onPress: remove },
-    ]);
-
+export default function MyProfile() {
+  const user = useUser();
+  if (user.data) return <ProfileView user={user.data} owner top={<Header />} bottom={NAVBAR_CLEARANCE} onRefresh={user.refetch} />;
   return (
-    <TabPlaceholder title="Profile">
-      <Pressable role="button" onPress={() => void logout()} hitSlop={8} style={{ marginTop: 16 }}>
-        <Text style={{ fontSize: 16, color: "#111" }}>Log out</Text>
-      </Pressable>
-      <Pressable role="button" onPress={confirm} disabled={deleteMe.isPending} hitSlop={8} style={{ marginTop: 24 }}>
-        <Text style={{ fontSize: 16, color: "#B3261E" }}>{deleteMe.isPending ? "Deleting…" : "Delete account"}</Text>
-      </Pressable>
-    </TabPlaceholder>
+    <View style={{ flex: 1, backgroundColor: BG }}>
+      <Header />
+      {user.isError ? (
+        <View style={{ alignItems: "center", gap: 8, marginTop: 40, paddingHorizontal: 24 }}>
+          <Text style={{ fontFamily: F.sans, fontSize: 15, lineHeight: 21, textAlign: "center", color: INK }}>{OFFLINE}</Text>
+          <TextButton label="Try again" onPress={() => void user.refetch()} />
+        </View>
+      ) : (
+        <ActivityIndicator style={{ marginTop: 40 }} />
+      )}
+    </View>
   );
 }
+
+function Header() {
+  return (
+    <View style={{ height: 64, paddingHorizontal: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+      <View style={{ flexDirection: "row", gap: 8, marginLeft: 'auto' }}>
+        <Round label="Search" onPress={() => router.push("/search")}>
+          <Svg width={17} height={17} viewBox="0 0 20 20" fill="none" stroke={INK} strokeWidth={1.7} strokeLinecap="round">
+            <Circle cx={8.5} cy={8.5} r={6} />
+            <Path d="M13 13 L18 18" />
+          </Svg>
+        </Round>
+        <Round label="Settings" onPress={() => router.push("/settings")}>
+          <Svg width={16} height={16} viewBox="0 0 20 20" fill="none" stroke={INK} strokeWidth={1.7} strokeLinecap="round">
+            <Path d="M3 5.5 H17 M3 10 H17 M3 14.5 H17" />
+          </Svg>
+        </Round>
+      </View>
+    </View>
+  );
+}
+
+const Round = ({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) => (
+  <Pressable
+    role="button"
+    accessibilityLabel={label}
+    onPress={onPress}
+    style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, backgroundColor: "#E1E1E1", alignItems: "center", justifyContent: "center", transform: [{ scale: pressed ? 0.97 : 1 }] })}
+  >
+    {children}
+  </Pressable>
+);

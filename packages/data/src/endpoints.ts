@@ -8,6 +8,8 @@ import type {
   FavoriteAlbumsResponse,
   FeedCard,
   FeedPage,
+  FollowPerson,
+  FollowResponse,
   OnboardingAlbumsResponse,
   ArtistDetails,
   RecentlyViewedResponse,
@@ -62,11 +64,15 @@ export interface EditReviewInput {
   /** Left out keeps the current favourite; null clears it. */
   favoriteSongId?: number | null;
 }
+/** Only the fields that are set are sent; "" clears a text field. */
 export interface EditProfileInput {
   name?: string;
   username?: string;
+  pronouns?: string;
   bio?: string;
   location?: string;
+  showLocation?: boolean;
+  showRatingSpread?: boolean;
   avatar?: Upload;
   avatarPreset?: AvatarPreset;
   banner?: Upload;
@@ -80,6 +86,7 @@ export interface CreateListInput {
 }
 
 const cast = <T>(raw: unknown) => raw as T;
+const bool = (value: boolean | undefined) => (value === undefined ? undefined : String(value));
 const arrayOrEmpty = <T>(raw: unknown) => (Array.isArray(raw) ? (raw as T[]) : []);
 const seg = encodeURIComponent;
 
@@ -88,16 +95,18 @@ export const endpoints = {
   editProfile: (input: EditProfileInput): Endpoint<User> => ({
     method: "PUT",
     path: "/accounts/profile/",
-    // Empty strings are skipped, so a blank form field never clears the stored value.
     form: {
-      name: input.name || undefined,
-      username: input.username || undefined,
-      bio: input.bio || undefined,
-      location: input.location || undefined,
+      name: input.name,
+      username: input.username,
+      pronouns: input.pronouns,
+      bio: input.bio,
+      location: input.location,
+      show_location: bool(input.showLocation),
+      show_rating_spread: bool(input.showRatingSpread),
       avatar: input.avatar,
       avatar_preset: input.avatarPreset,
       banner: input.banner,
-      onboarded: input.onboarded && "true",
+      onboarded: bool(input.onboarded),
     },
     parse: cast,
   }),
@@ -131,10 +140,25 @@ export const endpoints = {
     path: `/accounts/users/${seg(username)}/`,
     parse: cast,
   }),
-  userReviews: (username: string): Endpoint<Review[]> => ({
+  /** Newest first. The server's default page is 20, its largest 50. */
+  userReviews: (username: string, page?: { offset: number; limit: number }): Endpoint<Review[]> => ({
     method: "GET",
     path: `/accounts/users/${seg(username)}/reviews/`,
+    query: page,
     parse: arrayOrEmpty<Review>,
+  }),
+  /** Ordered by username. No total or has_more: a page shorter than `limit` is the last. */
+  people: (username: string, kind: "followers" | "following", page: { offset: number; limit: number }): Endpoint<FollowPerson[]> => ({
+    method: "GET",
+    path: `/accounts/users/${seg(username)}/${kind}/`,
+    query: page,
+    parse: arrayOrEmpty<FollowPerson>,
+  }),
+  /** POST follows, DELETE unfollows. Following yourself is a 400. */
+  setFollow: (username: string, follow: boolean): Endpoint<FollowResponse> => ({
+    method: follow ? "POST" : "DELETE",
+    path: `/accounts/users/${seg(username)}/follow/`,
+    parse: cast,
   }),
   userActivity: (username: string): Endpoint<Activity[]> => ({
     method: "GET",

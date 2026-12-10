@@ -21,8 +21,13 @@ export const queryKeys = {
 
   // User reviews
   reviews: () => ["reviews"],
-  reviewsByUser: (username: string) => ["reviews", username] as const,
+  reviewsByUser: (username: string, limit?: number) => (limit ? (["reviews", username, limit] as const) : (["reviews", username] as const)),
   reviewsByUserList: () => [...queryKeys.reviews(), "byUser"],
+  reviewsByUserPages: (username: string) => ["reviews", username, "pages"] as const,
+
+  // Followers and following lists
+  people: () => ["people"] as const,
+  peopleOf: (username: string, kind: "followers" | "following") => ["people", username, kind] as const,
 
   // Activity feeds
   activity: () => ["activity"],
