@@ -7,6 +7,8 @@ import { firstName, isFullReview, label, yearOf } from "../../features/activity/
 import { Avatar, INK, PageHeader, Stamp, SUB, TrackRow } from "../../components";
 
 const PAPER = "#FAFAF8";
+// The pinned Share button (52) plus its bottom margin (16) and breathing room, so the tracklist can scroll clear of it.
+const SHARE_SPACE = 52 + 16 + 24;
 
 const headSize = (n: number) => (n <= 70 ? 58 : n <= 110 ? 48 : 40);
 
@@ -30,7 +32,7 @@ export default function Review() {
   return (
     <View style={{ flex: 1, backgroundColor: PAPER }}>
       <PageHeader title={album.title} background={PAPER} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 40 + insets.bottom }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: SHARE_SPACE + insets.bottom }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
           <Text style={{ fontFamily: F.sans, fontSize: 15, color: INK }}>{album.artist}</Text>
           <Text style={{ fontFamily: F.sans, fontSize: 15, color: INK }}>{yearOf(card)}</Text>
@@ -54,13 +56,6 @@ export default function Review() {
           </Text>
         </View>
 
-        <Pressable
-          onPress={() => router.push({ pathname: "/share", params: { discogsId: album.discogs_id, reviewId: review.id } })}
-          style={({ pressed }) => ({ marginTop: 20, minHeight: 52, borderRadius: 10, backgroundColor: INK, alignItems: "center", justifyContent: "center", transform: [{ scale: pressed ? 0.98 : 1 }] })}
-        >
-          <Text style={{ fontFamily: F.sans500, fontSize: 17, color: PAPER }}>Share</Text>
-        </Pressable>
-
         {paras.length > 0 && (
           <View style={{ gap: 14, marginTop: 22 }}>
             {paras.map((p, i) => (
@@ -80,6 +75,12 @@ export default function Review() {
           </>
         )}
       </ScrollView>
+      <Pressable
+        onPress={() => router.push({ pathname: "/share", params: { discogsId: album.discogs_id, reviewId: review.id } })}
+        style={({ pressed }) => ({ position: "absolute", left: 20, right: 20, bottom: insets.bottom + 16, minHeight: 52, borderRadius: 10, backgroundColor: INK, alignItems: "center", justifyContent: "center", transform: [{ scale: pressed ? 0.98 : 1 }] })}
+      >
+        <Text style={{ fontFamily: F.sans500, fontSize: 17, color: PAPER }}>Share</Text>
+      </Pressable>
     </View>
   );
 }

@@ -2,14 +2,14 @@ import type { FeedCard } from "@halfnote/data";
 import { useFeed, useLikeFailed, useSetLike } from "@halfnote/data/react";
 import * as SecureStore from "expo-secure-store";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, ReactNode } from "react";
 import { ActivityIndicator, Animated, PanResponder, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useLiveValue } from "../../features/activity/parts";
 import { BG, INK } from "../../components";
 import { CoverFlow, FeedList, GridList } from "../../features/activity/views";
 import { NAVBAR_CLEARANCE } from "../../components/Navbar";
 import { useSession } from "../../lib/session";
-import { F } from "../../features/story/kit";
+import { F, Ring } from "../../features/story/kit";
 
 type View_ = "feed" | "flow" | "grid";
 const VIEWS: [View_, string][] = [
@@ -108,7 +108,7 @@ export default function Activity() {
 
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
-      <Switcher view={view} pick={pick} />
+      <Switcher view={view} pick={pick}>        <Ring color="#000000" radius={999} /></Switcher>
       {body}
       {toast ? (
         <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: NAVBAR_CLEARANCE, alignItems: "center" }}>
@@ -124,7 +124,7 @@ const SLOT = KNOB + 2;
 const LAST = VIEWS.length - 1;
 const settle = (x: Animated.Value, to: number) => Animated.spring(x, { toValue: to, useNativeDriver: true, damping: 20, stiffness: 220 }).start();
 
-function Switcher({ view, pick }: { view: View_; pick: (v: View_) => void }) {
+function Switcher({ view, pick, children }: { view: View_; pick: (v: View_) => void, children?: ReactNode }) {
   const at = VIEWS.findIndex(([k]) => k === view);
   const { x, live, near } = useLiveValue(at);
   useEffect(() => settle(x, at), [at, x]);
@@ -156,8 +156,8 @@ function Switcher({ view, pick }: { view: View_; pick: (v: View_) => void }) {
   });
 
   return (
-    <View style={{ height: 52, paddingHorizontal: 20, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
-      <View {...drag.panHandlers} style={{ flexDirection: "row", padding: 3, gap: 2, borderRadius: 999, backgroundColor: '#E1E1E1' }}>
+    <View style={{ height: 52, paddingHorizontal: 20, flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+      <View {...drag.panHandlers} style={{ flexDirection: "row", padding: 3, gap: 2, borderRadius: 999, backgroundColor: '#FFFFFF' }}>
         <Animated.View
           style={{ position: "absolute", left: 3, top: 3, bottom: 3, width: KNOB, borderRadius: 999, backgroundColor: "#1d1d1d", transform: [{ translateX: x.interpolate({ inputRange: [0, LAST], outputRange: [0, SLOT * LAST] }) }] }}
         />
@@ -166,6 +166,7 @@ function Switcher({ view, pick }: { view: View_; pick: (v: View_) => void }) {
             <Text style={{ fontFamily: F.sans500, fontSize: 12, color: i === near ? BG : INK }}>{name}</Text>
           </Pressable>
         ))}
+        {children}
       </View>
     </View>
   );

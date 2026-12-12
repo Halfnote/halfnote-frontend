@@ -14,9 +14,8 @@ type Card = Pick<FeedCard, "review" | "album">;
 export const isFullReview = (c: Card) => c.review.body !== "";
 export const label = (c: Card) => labelColor(c.album.discogs_id);
 export const yearOf = (c: Card) => (c.album.year == null ? "" : String(c.album.year));
-export const withYear = (c: FeedCard) => [c.album.artist, yearOf(c)].filter(Boolean).join(" · ");
+export const withYear = (c: FeedCard) => [c.album.artist, yearOf(c)].filter(Boolean).join("  ");
 
-/** "Nia liked this · 2m", or null for a plain new review (the contract shows no reason line then). */
 export function reasonLine(c: FeedCard, me: string | undefined) {
   const a = c.latest_activity;
   if (a.type === "review_created") return null;
