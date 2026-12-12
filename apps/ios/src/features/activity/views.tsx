@@ -1,5 +1,5 @@
 import type { FeedCard } from "@halfnote/data";
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useMemo, useRef, useState, type ReactElement } from "react";
 import {
   Animated,
   FlatList,
@@ -13,9 +13,9 @@ import {
   type RefreshControlProps,
 } from "react-native";
 import { NAVBAR_CLEARANCE } from "../../components/Navbar";
-import { Art, F, Vinyl, font } from "../story/kit";
+import { Art, F, font, Ring } from "../story/kit";
 import { Heart, INK, Stamp, SUB, ago, dotWindow } from "../../components";
-import { ArrowRight, Byline, Reason, displayName, firstName, isFullReview, label, withYear } from "./parts";
+import { ArrowRight, Byline, Reason, displayName, firstName, isFullReview, reasonLine, withYear } from "./parts";
 
 interface ListProps {
   cards: FeedCard[];
@@ -40,9 +40,9 @@ export function FeedList({ cards, me, open, onEndReached, refreshControl }: List
         <Pressable
           onPress={() => open(c)}
           accessibilityLabel={`${displayName(c.author)} on ${c.album.title}${c.review.rating ? `, rated ${c.review.rating} out of 10` : ""}`}
-          style={({ pressed }) => ({ padding: 16, borderRadius: 18, backgroundColor: "#FFFFFF", gap: 12, transform: [{ scale: pressed ? 0.98 : 1 }] })}
+          style={({ pressed }) => ({ padding: 16, paddingTop: 30, borderRadius: 18, backgroundColor: "#FFFFFF", gap: 12, transform: [{ scale: pressed ? 0.98 : 1 }] })}
         >
-          <Reason card={c} me={me} />
+          {reasonLine(c, me) && <Reason card={c} me={me} />}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Byline card={c} size={34} />
             <Text style={{ fontFamily: F.sans, fontSize: 11, color: "#8A8A8A" }}>{kind(c)}</Text>
@@ -132,37 +132,36 @@ export function CoverFlow({
   const { width } = useWindowDimensions();
   const [scrollX] = useState(() => new Animated.Value(index * STEP));
   const [pos] = useState(() => Animated.divide(scrollX, STEP));
-  const [near, setNear] = useState(index);
+  const [onScroll] = useState(() =>
+    Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
+      useNativeDriver: true,
+      listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => setIndex(Math.max(0, Math.round(e.nativeEvent.contentOffset.x / STEP))),
+    }),
+  );
+  const [start] = useState(index);
   const scroller = useRef<ScrollView>(null);
   const last = cards.length - 1;
-  const focus = Math.max(0, Math.min(last, near));
-  useEffect(() => {
-    if (focus !== index) setIndex(focus);
-  }, [focus, index, setIndex]);
+  const focus = index;
   const go = (i: number) => scroller.current?.scrollTo({ x: i * STEP, animated: true });
 
   const c = cards[focus];
   if (!c) return null;
   return (
     <View style={{ flex: 1 }}>
-      {/* iOS's own scroll view does the finger tracking, momentum, snapping and edge bounce; the cards just read its offset. */}
       <Animated.ScrollView
         ref={scroller}
         horizontal
         showsHorizontalScrollIndicator={false}
         snapToInterval={STEP}
-        decelerationRate={0.995}
-        contentOffset={{ x: index * STEP, y: 0 }}
+        decelerationRate={0.992}
+        contentOffset={{ x: start * STEP, y: 0 }}
         scrollEventThrottle={16}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
-          useNativeDriver: true,
-          listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => setNear(Math.round(e.nativeEvent.contentOffset.x / STEP)),
-        })}
+        onScroll={onScroll}
         style={{ height: 296, marginTop: 12, flexGrow: 0 }}
         contentContainerStyle={{ width: width + last * STEP }}
       >
         {cards.map((a, i) =>
-          Math.abs(i - focus) > 4 ? null : (
+          Math.abs(i - focus) > 8 ? null : (
             <FlowCard key={a.review.id} card={a} i={i} left={width / 2 + i * STEP} pos={pos} away={Math.abs(i - focus)} onPress={() => (i === focus ? open(a) : go(i))} />
           ),
         )}
@@ -211,30 +210,28 @@ export function CoverFlow({
   );
 }
 
-// Its own component so the compiler keeps each card's animated nodes across focus changes; rebuilding them drops frames.
+// Animated nodes are memoized per card: rebuilt nodes start from scrollX's stale JS value and flash the old position for a frame.
 function FlowCard({ card: a, i, left, pos, away, onPress }: { card: FeedCard; i: number; left: number; pos: Animated.AnimatedInterpolation<number>; away: number; onPress: () => void }) {
-  const d = pos.interpolate({ inputRange: [i - 4, i - 3, i - 2, i - 1, i, i + 1, i + 2, i + 3, i + 4], outputRange: [4, 3, 2, 1, 0, -1, -2, -3, -4], extrapolate: "clamp" });
-  // Each card scrolls in a STEP-wide slot; this pulls it from its slot to the board's spacing, ±(112 + (|d|-1)·30).
-  const x = d.interpolate({ inputRange: [-4, -3, -2, -1, 0, 1, 2, 3, 4], outputRange: [246, 164, 82, 0, 0, 0, -82, -164, -246] });
-  const rotateY = d.interpolate({ inputRange: [-1, 0, 1], outputRange: ["58deg", "0deg", "-58deg"], extrapolate: "clamp" });
-  const scale = d.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.86, 1.04, 0.86], extrapolate: "clamp" });
-  const vinylX = d.interpolate({ inputRange: [-1, 0, 1], outputRange: [9, 54, 9], extrapolate: "clamp" });
+  const { x, rotateY, scale, opacity } = useMemo(() => {
+    const d = pos.interpolate({ inputRange: [i - 4, i - 3, i - 2, i - 1, i, i + 1, i + 2, i + 3, i + 4], outputRange: [4, 3, 2, 1, 0, -1, -2, -3, -4], extrapolate: "clamp" });
+    const x = d.interpolate({ inputRange: [-4, -3, -2, -1, 0, 1, 2, 3, 4], outputRange: [246, 164, 82, 0, 0, 0, -82, -164, -246] });
+    const rotateY = d.interpolate({ inputRange: [-1, 0, 1], outputRange: ["58deg", "0deg", "-58deg"], extrapolate: "clamp" });
+    const scale = d.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.86, 1.04, 0.86], extrapolate: "clamp" });
+    const opacity = d.interpolate({ inputRange: [-4, -3, 3, 4], outputRange: [0, 1, 1, 0] });
+    return { x, rotateY, scale, opacity };
+  }, [i, pos]);
   const focused = away === 0;
   return (
-    // iOS depth-sorts sibling layers with 3D transforms, ignoring zIndex. Siblings only slide; the turn is one layer in.
     <Animated.View
-      style={{ position: "absolute", top: 34, left, marginLeft: -COVER / 2, width: COVER, height: COVER, zIndex: 100 - away, opacity: away > 3 ? 0 : 1, transform: [{ translateX: x }] }}
+      style={{ position: "absolute", top: 34, left, marginLeft: -COVER / 2, width: COVER, height: COVER, zIndex: 100 - away, opacity, transform: [{ translateX: x }] }}
     >
       <Animated.View style={{ flex: 1, transform: [{ perspective: 900 }, { rotateY }, { scale }] }}>
-        <Animated.View style={{ position: "absolute", top: 9, transform: [{ translateX: vinylX }] }}>
-          <Vinyl size={198} groove="#151515" land="#2a2a2a" sheen={0} label={label(a)} labelSize={66} shadow="none" />
-        </Animated.View>
         <Pressable
           onPress={onPress}
           accessibilityLabel={focused ? `Open ${a.album.title} review` : `Show ${a.album.title} by ${a.album.artist}`}
           style={{ position: "absolute", inset: 0 }}
         >
-          <Art uri={a.album.cover_url ?? undefined} style={{ flex: 1, borderRadius: 3, boxShadow: "0 22px 34px -22px rgba(0,0,0,0.55)" }} />
+          <Art uri={a.album.cover_url ?? undefined} style={{ flex: 1, borderRadius: 3, borderColor: "#000000" }}><Ring color="#000000" radius={3} /></Art>
         </Pressable>
       </Animated.View>
     </Animated.View>

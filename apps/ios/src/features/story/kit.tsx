@@ -48,7 +48,7 @@ export function T({ sub, style, ...props }: TextProps & { sub?: boolean }) {
 }
 
 /** Called once per cover when it has drawn (or failed), so a capture never catches an empty square. */
-export const ArtSettled = createContext<() => void>(() => {});
+export const ArtSettled = createContext<() => void>(() => { });
 
 /** The album cover, `background: center / cover` in the design. Albums without one get a flat grey square. */
 export function Art({
